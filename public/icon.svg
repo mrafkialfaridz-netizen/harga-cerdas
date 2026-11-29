@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="116" y="96" width="280" height="320" rx="40" fill="#ffffff" />
+  <rect x="148" y="132" width="216" height="68" rx="16" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="4" />
+  <text x="256" y="178" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="34" fill="#047857">Rp</text>
+  <circle cx="176" cy="248" r="20" fill="#10b981" />
+  <circle cx="256" cy="248" r="20" fill="#10b981" />
+  <circle cx="336" cy="248" r="20" fill="#047857" />
+  <circle cx="176" cy="308" r="20" fill="#10b981" />
+  <circle cx="256" cy="308" r="20" fill="#10b981" />
+  <circle cx="336" cy="308" r="20" fill="#047857" />
+  <rect x="156" y="348" width="120" height="36" rx="18" fill="#d1fae5" />
+  <circle cx="336" cy="366" r="20" fill="#059669" />
+</svg>
