@@ -1,0 +1,6 @@
+{
+  "name": "HargaCerdas",
+  "description": "Aplikasi PWA kalkulator HPP, margin keuntungan, buffer diskon marketplace, dan harga jual produk UMKM yang ringan, offline-ready, dan tersimpan lokal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
