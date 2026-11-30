@@ -201,8 +201,9 @@ export function calculatePricing(input: CalculationInput): CalculationSummary {
 
   const effectiveMarginPercent =
     idealPriceRounded > 0 ? (netProfitPerUnit / idealPriceRounded) * 100 : 0;
+  const hppMarkupBase = hppPerUnitDisplayed > 0 ? hppPerUnitDisplayed : hppPerUnit;
   const effectiveMarkupPercent =
-    hppPerUnit > 0 ? (netProfitPerUnit / hppPerUnit) * 100 : 0;
+    hppMarkupBase > 0 ? (netProfitPerUnit / hppMarkupBase) * 100 : 0;
 
   const costShareIngredientsPct =
     totalModalBatch > 0 ? (totalIngredientsCost / totalModalBatch) * 100 : 0;
@@ -212,12 +213,22 @@ export function calculatePricing(input: CalculationInput): CalculationSummary {
     totalModalBatch > 0 ? (operationalCost / totalModalBatch) * 100 : 0;
 
   const revDenominator = idealPriceRounded > 0 ? idealPriceRounded : 1;
+  const pkgPerUnitRounded = Math.round(packagingPerUnit);
+  const opPerUnitRounded =
+    totalIngredientsCost > 0
+      ? Math.round(operationalPerUnit)
+      : Math.max(0, hppPerUnitDisplayed - pkgPerUnitRounded);
+  const ingPerUnitRounded =
+    totalIngredientsCost > 0
+      ? Math.max(0, hppPerUnitDisplayed - pkgPerUnitRounded - opPerUnitRounded)
+      : 0;
+
   const revenueShareIngredientsPct =
-    idealPriceRounded > 0 ? (ingredientsPerUnit / revDenominator) * 100 : 0;
+    idealPriceRounded > 0 ? (ingPerUnitRounded / revDenominator) * 100 : 0;
   const revenueSharePackagingPct =
-    idealPriceRounded > 0 ? (packagingPerUnit / revDenominator) * 100 : 0;
+    idealPriceRounded > 0 ? (pkgPerUnitRounded / revDenominator) * 100 : 0;
   const revenueShareOperationalPct =
-    idealPriceRounded > 0 ? (operationalPerUnit / revDenominator) * 100 : 0;
+    idealPriceRounded > 0 ? (opPerUnitRounded / revDenominator) * 100 : 0;
   const revenueSharePlatformPct =
     idealPriceRounded > 0 ? (platformFeePerUnit / revDenominator) * 100 : 0;
   const revenueShareProfitPct =
@@ -228,11 +239,11 @@ export function calculatePricing(input: CalculationInput): CalculationSummary {
   return {
     portions,
     totalIngredientsCost,
-    ingredientsPerUnit,
-    packagingPerUnit,
+    ingredientsPerUnit: ingPerUnitRounded,
+    packagingPerUnit: pkgPerUnitRounded,
     totalPackagingCost,
     operationalCost,
-    operationalPerUnit,
+    operationalPerUnit: opPerUnitRounded,
     totalModalBatch,
     hppPerUnit,
     bepPerUnit,
@@ -410,7 +421,8 @@ export function calculatePsychologicalPricing(
 
   // 3. Harga Buffer Diskon (+15%)
   const buffer15Price = Math.ceil(base / 0.85 / 1000) * 1000;
-  const buffer15AfterDiscount = Math.round(buffer15Price * 0.85);
+  const buffer15Discount = Math.round(buffer15Price * 0.15);
+  const buffer15AfterDiscount = Math.max(0, buffer15Price - buffer15Discount);
   const buffer15Stats = evalPrice(buffer15AfterDiscount);
 
   return [

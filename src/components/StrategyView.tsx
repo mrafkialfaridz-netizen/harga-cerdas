@@ -129,9 +129,14 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
   const projectedMonthlyRevenue = unitsPerMonth * summary.idealPriceRounded;
 
   // Flash Sale Simulation (consistent whole-Rupiah rounding with main calculator)
+  const displayedHpp = Math.round(summary.hppPerUnit);
   const discountSafe = parseSafeNumber(flashDiscountPct, 0, 90);
-  const discountedPrice = Math.round(
-    summary.idealPriceRounded * (1 - discountSafe / 100)
+  const discountAmount = Math.round(
+    summary.idealPriceRounded * (discountSafe / 100)
+  );
+  const discountedPrice = Math.max(
+    0,
+    summary.idealPriceRounded - discountAmount
   );
   const commRate =
     input.platformFeeMode === 'percent'
@@ -141,6 +146,9 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
     input.platformFeeMode === 'fixed'
       ? parseSafeNumber(input.platformFixedFee, 0, 100_000_000)
       : 0;
+  const hasPlatformFee =
+    (input.platformFeeMode === 'percent' && input.discountBufferPercent > 0) ||
+    (input.platformFeeMode === 'fixed' && fixedFee > 0);
   const feeAfterDiscount = Math.round(
     input.platformFeeMode === 'percent'
       ? discountedPrice * commRate
@@ -149,7 +157,7 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
         : 0
   );
   const remainingProfit =
-    discountedPrice - feeAfterDiscount - Math.round(summary.hppPerUnit);
+    discountedPrice - feeAfterDiscount - displayedHpp;
 
   const flashStatus =
     summary.idealPriceRounded <= 0
@@ -289,7 +297,7 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
               {slices.map((slice) => (
                 <div
                   key={slice.id}
-                  className="flex items-center justify-between gap-3 text-sm"
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -297,7 +305,7 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
                       style={{ backgroundColor: slice.color }}
                       aria-hidden="true"
                     />
-                    <span className="truncate text-slate-700 dark:text-slate-200">
+                    <span className="text-slate-700 dark:text-slate-200">
                       {slice.label}
                     </span>
                   </div>
@@ -370,26 +378,26 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
               </div>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-4 space-y-3">
               {psychOptions.map((opt) => (
                 <div
                   key={opt.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
+                  className="flex flex-col gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-950/60"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-900 dark:text-white">
                       {opt.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                       {opt.subtitle}
                     </p>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-num text-base font-extrabold tabular-nums text-slate-900 dark:text-white">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-slate-200/70 pt-2.5 dark:border-slate-800/80">
+                    <p className="font-num text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
                       {formatRupiah(opt.price)}
                     </p>
-                    <p className="mt-0.5 font-num text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                      {opt.id === 'buffer15' ? 'Laba stlh diskon:' : 'Laba:'}{' '}
+                    <p className="font-num text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {opt.id === 'buffer15' ? 'Laba setelah diskon:' : 'Laba:'}{' '}
                       {formatRupiah(opt.profitPerUnit)} (
                       {opt.marginPercent.toFixed(1)}%)
                     </p>
@@ -463,11 +471,11 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
 
           {canReachMonthlyTarget ? (
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-center dark:border-slate-800 dark:bg-slate-950/60">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4 text-center dark:border-slate-800 dark:bg-slate-950/60">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   Target / Bulan
                 </p>
-                <p className="mt-1 font-num text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+                <p className="mt-1 font-num text-lg sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                   {new Intl.NumberFormat('id-ID').format(unitsPerMonth)} Porsi
                 </p>
                 <p className="mt-1 font-num text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
@@ -475,11 +483,11 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 sm:p-4 text-center dark:border-emerald-900/60 dark:bg-emerald-950/30">
                 <p className="text-xs text-emerald-800 dark:text-emerald-300">
                   Rata-rata / Hari
                 </p>
-                <p className="mt-1 font-num text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+                <p className="mt-1 font-num text-lg sm:text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
                   {new Intl.NumberFormat('id-ID').format(unitsPerDay)} Porsi
                 </p>
                 <p className="mt-1 font-num text-[11px] tabular-nums text-emerald-700/80 dark:text-emerald-300/80">
@@ -592,21 +600,63 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
             <span>90%</span>
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+          {/* Detailed Breakdown */}
+          <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-950/60 space-y-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-slate-600 dark:text-slate-300">
+              <span>Harga Awal</span>
+              <span className="font-num font-semibold tabular-nums text-slate-900 dark:text-white">
+                {formatRupiah(summary.idealPriceRounded)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-slate-600 dark:text-slate-300">
+              <span>Potongan Diskon ({discountSafe}%)</span>
+              <span className="font-num font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                {discountAmount > 0 ? `-${formatRupiah(discountAmount)}` : formatRupiah(0)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-slate-200/80 pt-2 font-semibold text-slate-800 dark:border-slate-800 dark:text-slate-100">
+              <span>Harga Setelah Diskon</span>
+              <span className="font-num font-bold tabular-nums">
+                {formatRupiah(discountedPrice)}
+              </span>
+            </div>
+            {hasPlatformFee && (
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-slate-600 dark:text-slate-300">
+                <span>
+                  Estimasi Komisi Platform (
+                  {input.platformFeeMode === 'fixed'
+                    ? 'Tetap'
+                    : `${input.discountBufferPercent}%`}
+                  )
+                </span>
+                <span className="font-num font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                  -{formatRupiah(feeAfterDiscount)}
+                </span>
+              </div>
+            )}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-slate-600 dark:text-slate-300">
+              <span>Modal per Porsi</span>
+              <span className="font-num font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                -{formatRupiah(displayedHpp)}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Harga Setelah Diskon
               </p>
-              <p className="mt-0.5 font-num text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+              <p className="mt-0.5 font-num text-lg sm:text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                 {formatRupiah(discountedPrice)}
               </p>
             </div>
             <div className="text-right">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Sisa Laba per Porsi
+                Sisa Laba Bersih per Porsi
               </p>
               <p
-                className={`mt-0.5 font-num text-xl font-extrabold tabular-nums ${
+                className={`mt-0.5 font-num text-lg sm:text-xl font-extrabold tabular-nums ${
                   remainingProfit >= 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-rose-600 dark:text-rose-400'
