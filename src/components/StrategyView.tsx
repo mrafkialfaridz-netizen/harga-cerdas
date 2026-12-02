@@ -392,7 +392,7 @@ export const StrategyView: React.FC<StrategyViewProps> = ({
                       {opt.subtitle}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-slate-200/70 pt-2.5 dark:border-slate-800/80">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3 border-t border-slate-200/70 pt-2.5 dark:border-slate-800/80">
                     <p className="font-num text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
                       {formatRupiah(opt.price)}
                     </p>
