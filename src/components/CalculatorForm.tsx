@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Calculator,
   Minus,
   Plus,
   Trash2,
@@ -24,6 +25,7 @@ import {
   parseCurrencyField,
   parseSafeNumber,
 } from '../utils/calculator';
+import { QuickCalculatorModal } from './QuickCalculatorModal';
 
 interface CalculatorFormProps {
   input: CalculationInput;
@@ -139,6 +141,7 @@ export const CalculatorForm: React.FC<CalculatorFormProps> = ({
     String(input.profitMarginPercent)
   );
   const [marginFocused, setMarginFocused] = useState(false);
+  const [quickCalcOpen, setQuickCalcOpen] = useState(false);
 
   useEffect(() => {
     if (!bufferFocused) {
@@ -310,21 +313,31 @@ export const CalculatorForm: React.FC<CalculatorFormProps> = ({
 
       {/* Step 2: Rincian Biaya Bahan Baku */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <ShoppingBasket className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <div>
+        <div className="border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ShoppingBasket className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 2. Rincian Biaya Bahan Baku
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Masukkan total harga bahan untuk membuat <strong className="text-slate-700 dark:text-slate-200">{portions} porsi/batch</strong> sesuai target produksi di atas (bila diisi 1 porsi/batch, masukkan biaya bahan untuk 1 porsi/batch).
-              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setQuickCalcOpen(true)}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Calculator className="h-3.5 w-3.5 shrink-0" />
+              <span>Kalkulator Cepat</span>
+            </button>
           </div>
-          <span className="font-num text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-            {formatRupiah(totalIngredientsCost)}
-          </span>
+          <div className="mt-1.5 flex flex-wrap items-end justify-between gap-2 pl-[30px]">
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex-1 min-w-[200px]">
+              Masukkan total harga bahan untuk membuat <strong className="text-slate-700 dark:text-slate-200">{portions} porsi/batch</strong> sesuai target produksi di atas (bila diisi 1 porsi/batch, masukkan biaya bahan untuk 1 porsi/batch).
+            </p>
+            <span className="font-num text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400 shrink-0">
+              {formatRupiah(totalIngredientsCost)}
+            </span>
+          </div>
         </div>
 
         <div className="mt-4 space-y-3">
@@ -834,6 +847,11 @@ export const CalculatorForm: React.FC<CalculatorFormProps> = ({
           </div>
         </div>
       </section>
+
+      <QuickCalculatorModal
+        isOpen={quickCalcOpen}
+        onClose={() => setQuickCalcOpen(false)}
+      />
     </div>
   );
 };
